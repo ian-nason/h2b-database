@@ -1,0 +1,172 @@
+{
+  "attach_file": "h2b.duckdb",
+  "build": {
+    "built_at": "2026-12-20T21:21:06Z",
+    "command": "/home/inason/datapond-maintenance/datapond-build/src/datapond_build/publish.py --db data/h2b.duckdb --card card.yaml --changelog CHANGELOG.md --dictionary DICTIONARY.md --dataset-id dol-h2b --source-manifest evidence/source-manifest.json --data-date-range FY2026 (H-2B disclosure, FY2026 Q4 edition) --manifest-out evidence/release-manifest.json",
+    "environment": "python 3.12.3, duckdb 1.5.5, Linux x86_64",
+    "git_commit": "abff003ea6313358b5857b204861d3162630e6fb"
+  },
+  "coverage": {
+    "data_date_range": "FY2026 (H-2B disclosure, FY2026 Q4 edition)"
+  },
+  "dataset_id": "dol-h2b",
+  "dictionary_file": "DICTIONARY.md",
+  "files": [
+    {
+      "bytes": 23080960,
+      "name": "h2b.duckdb",
+      "role": "database",
+      "sha256": "6a7a14b9948f4f08ba29e3ca8644ea9c737221b80a55ae93523c2f76eb814886"
+    },
+    {
+      "bytes": 12479,
+      "name": "DICTIONARY.md",
+      "role": "dictionary",
+      "sha256": "f68c0a0f6abe5b50737be770798eb76d11eaed3ccbf7d898694e30e7f1189e0f"
+    }
+  ],
+  "hf_repo": "Nason/h2b-database",
+  "manifest_version": 1,
+  "rights": {
+    "license": "other",
+    "license_link": "https://www.usa.gov/government-works",
+    "license_name": "us-government-public-domain"
+  },
+  "schema": {
+    "table_rows": {
+      "appendix_a_worksites": 143710,
+      "appendix_c_recruiters": 178394,
+      "appendix_d_employer_clients": 69,
+      "applications": 20741,
+      "sources": 9
+    },
+    "tables": 5,
+    "total_rows": 342923
+  },
+  "sources": {
+    "access_note": "dol.gov historically returns 403 to browser-like User-Agents but 200 to plain requests (curl default); plain requests were used.",
+    "edition": "DOL OFLC H-2B disclosure data, FY2026 Q4 (full fiscal year 2026; files posted 2026-11-12)",
+    "files": [
+      {
+        "bytes": 76982574,
+        "last_modified": "Thu, 12 Nov 2026 14:46:25 GMT",
+        "name": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "retrieved_utc": "2026-12-20T21:07:00Z",
+        "role": "export",
+        "sha256": "205ea191adb17e042869ecdb526b88975ff0bdf29cc701ffb5707e89559641ea",
+        "url": "https://www.dol.gov/media/H-2B_Disclosure_Data_FY2026_Q4.xlsx"
+      },
+      {
+        "bytes": 7547779,
+        "last_modified": "Thu, 12 Nov 2026 14:29:10 GMT",
+        "name": "H-2B_Appendix_A_FY2026_Q4.xlsx",
+        "retrieved_utc": "2026-12-20T21:07:04Z",
+        "role": "export",
+        "sha256": "2c4f5e20ce75ee384e6c4a5203c846d682e70871e4400340a50c8bc47946714e",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_A_FY2026_Q4.xlsx"
+      },
+      {
+        "bytes": 7883293,
+        "last_modified": "Thu, 12 Nov 2026 14:28:46 GMT",
+        "name": "H-2B_Appendix_C_FY2026_Q4.xlsx",
+        "retrieved_utc": "2026-12-20T21:07:05Z",
+        "role": "export",
+        "sha256": "303495aca20859e78fd66be0d8282b9057dfef7c4ad8ae63184ea3845e6be539",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_C_FY2026_Q4.xlsx"
+      },
+      {
+        "bytes": 30356,
+        "last_modified": "Thu, 12 Nov 2026 14:27:16 GMT",
+        "name": "H-2B_Appendix_D_FY2026_Q4.xlsx",
+        "retrieved_utc": "2026-12-20T21:07:07Z",
+        "role": "export",
+        "sha256": "bdfce5eecf88f1df350875543355ef9368d15418f432994df371e2d17a1d4bb2",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_D_FY2026_Q4.xlsx"
+      },
+      {
+        "bytes": 254630,
+        "last_modified": "Thu, 12 Nov 2026 14:27:02 GMT",
+        "name": "H-2B_Record_Layout_FY2026_Q4.pdf",
+        "retrieved_utc": "2026-12-20T21:07:07Z",
+        "role": "control",
+        "sha256": "55ae8e966efe18cbed5aaa798f4c77c5bdd15cd9e2beb55f738323fb1c4c5176",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Record_Layout_FY2026_Q4.pdf"
+      },
+      {
+        "bytes": 177084,
+        "last_modified": "Thu, 12 Nov 2026 14:27:12 GMT",
+        "name": "H-2B_Appendix_A_Record_Layout_FY2026_Q4.pdf",
+        "retrieved_utc": "2026-12-20T21:07:08Z",
+        "role": "control",
+        "sha256": "80e01a57602ab7020fc3e853ff17903c1e73bdc0f903524e3b6e7c690cfde3a9",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_A_Record_Layout_FY2026_Q4.pdf"
+      },
+      {
+        "bytes": 177111,
+        "last_modified": "Thu, 12 Nov 2026 14:27:11 GMT",
+        "name": "H-2B_Appendix_C_Record_Layout_FY2026_Q4.pdf",
+        "retrieved_utc": "2026-12-20T21:07:08Z",
+        "role": "control",
+        "sha256": "f8f66aec89755e46af8e1f45947f8123a67eb4d457b2a7e437454922ed442726",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_C_Record_Layout_FY2026_Q4.pdf"
+      },
+      {
+        "bytes": 187295,
+        "last_modified": "Thu, 12 Nov 2026 14:27:08 GMT",
+        "name": "H-2B_Appendix_D_Record_Layout_FY2026_Q4.pdf",
+        "retrieved_utc": "2026-12-20T21:07:09Z",
+        "role": "control",
+        "sha256": "ac14d0880131b31dd98e517ffde80c9bc8337116601c142c6aa13f708cbd048a",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_D_Record_Layout_FY2026_Q4.pdf"
+      },
+      {
+        "bytes": 372698,
+        "last_modified": "Thu, 12 Nov 2026 14:07:17 GMT",
+        "name": "H-2B_Selected_Statistics_FY2026_Q4.pdf",
+        "retrieved_utc": "2026-12-20T21:07:10Z",
+        "role": "control",
+        "sha256": "cd527df129e20acdcb57da5b62615f3ee70b613cc20f515b657238caa0a4e229",
+        "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Selected_Statistics_FY2026_Q4.pdf"
+      }
+    ],
+    "implementation_note": "Fresh implementation (the private RC2 build is unrecoverable); no byte identity with the lost database is claimed.",
+    "license": "US government work (public domain); cite DOL OFLC H-2B Disclosure Data FY2026",
+    "rc2_reconciliation": {
+      "appendix_rows": {
+        "agrees": true,
+        "rc2": 143710,
+        "this_build": 143710
+      },
+      "applications": {
+        "agrees": true,
+        "rc2": 20741,
+        "this_build": 20741
+      },
+      "bare_forestry_positions": {
+        "agrees": true,
+        "rc2": 35,
+        "this_build": 35
+      },
+      "note": "The counts identify RC2's edition as this same FY2026 Q4 disclosure. RC2's excluded-field list is unrecoverable; all 125 columns are kept (documented divergence)."
+    },
+    "retrieved": "2026-12-20",
+    "source_page": "https://www.dol.gov/agencies/eta/foreign-labor/performance"
+  },
+  "verified": {
+    "data_revision": "7bf6e43ac5b20911819a586fb66201a6ab3de89e",
+    "methods": {
+      "DICTIONARY.md": "git-blob-sha1",
+      "README.md": "git-blob-sha1",
+      "h2b.duckdb": "lfs-sha256",
+      "release-manifest.json": "git-blob-sha1"
+    },
+    "revision": "75dffcbf6623ee79fb370fd3cf67a01fcff88933",
+    "urls": {
+      "DICTIONARY.md": "https://huggingface.co/datasets/Nason/h2b-database/resolve/75dffcbf6623ee79fb370fd3cf67a01fcff88933/DICTIONARY.md",
+      "README.md": "https://huggingface.co/datasets/Nason/h2b-database/resolve/75dffcbf6623ee79fb370fd3cf67a01fcff88933/README.md",
+      "h2b.duckdb": "https://huggingface.co/datasets/Nason/h2b-database/resolve/75dffcbf6623ee79fb370fd3cf67a01fcff88933/h2b.duckdb",
+      "release-manifest.json": "https://huggingface.co/datasets/Nason/h2b-database/resolve/75dffcbf6623ee79fb370fd3cf67a01fcff88933/release-manifest.json"
+    },
+    "verified_at": "2026-12-20T21:21:10Z"
+  }
+}

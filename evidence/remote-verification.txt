@@ -1,0 +1,11 @@
+== anonymous 206 range check (no auth headers)
+HTTP/2 302 
+x-repo-commit: 75dffcbf6623ee79fb370fd3cf67a01fcff88933
+HTTP/2 206 
+content-range: bytes 0-99/23080960
+== direct ATTACH query at pinned revision
+100% ▕██████████████████████████████████████▏ (00:00:02.70 elapsed)     
+[(20741, 266330)]
+[('45-4011', 35)]
+(143710,)
+tables: ['_columns', '_metadata', 'appendix_a_worksites', 'appendix_c_recruiters', 'appendix_d_employer_clients', 'applications', 'sources']
