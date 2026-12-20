@@ -1,0 +1,159 @@
+{
+  "applications": {
+    "table": "applications",
+    "mode": "keyed",
+    "rows_compared": 20741,
+    "xlsx_rows_missing_in_db": 0,
+    "db_rows_unmatched": 0,
+    "row_mismatches": 0,
+    "cell_mismatches": 0,
+    "mismatching_columns": {},
+    "examples": [],
+    "explained_typed_cell_artifacts": [
+      {
+        "key": "H-400-26167-022074",
+        "col": "ADDITIONAL_WAGE_CONDITIONS",
+        "xlsx": "('d', '2026-06-15')",
+        "db": "('n', 46188.0)",
+        "reason": "xlsx date-typed cell vs db raw serial"
+      },
+      {
+        "key": "H-400-26026-589327",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26086-736690",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26086-736689",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26076-709585",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26076-709875",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26076-709768",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26076-709113",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26076-710032",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-26001-525830",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445533",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445592",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445481",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445800",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445821",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-446044",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445561",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445728",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      },
+      {
+        "key": "H-400-25335-445984",
+        "col": "EMPLOYER_POC_LAST_NAME",
+        "xlsx": "('s', 'True')",
+        "db": "('n', 1.0)",
+        "reason": "xlsx boolean vs db '1'/'0'"
+      }
+    ],
+    "explained_typed_cell_count": 19
+  },
+  "appendix_a_worksites": {
+    "table": "appendix_a_worksites",
+    "mode": "multiset",
+    "rows_compared": 143710,
+    "rows_only_in_xlsx": 0,
+    "rows_only_in_db": 0,
+    "examples_only_in_xlsx": [],
+    "examples_only_in_db": []
+  },
+  "status": "ok"
+}

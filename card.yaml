@@ -1,0 +1,40 @@
+repo: Nason/h2b-database
+file: h2b.duckdb
+pretty_name: DOL H-2B Disclosure Database (FY2026 Q4)
+license: other
+license_name: us-government-public-domain
+license_link: https://www.usa.gov/government-works
+tags: [immigration, h2b, labor, dol, oflc, visas, seasonal-workers, public-data, duckdb]
+size_category: 100K<n<1M
+alias: db
+intro: |
+  DOL OFLC H-2B temporary non-agricultural program disclosure data for the latest
+  complete period, FY2026 Q4 = full fiscal year 2026 (posted November 12, 2026):
+  20,741 applications (ETA-9142B) with 125 typed columns, 143,710 Appendix A
+  worksite rows, 178,394 Appendix C recruiter rows and 69 Appendix D
+  employer-client rows, grains kept separate. Dates are cast from Excel serials
+  with sample cells verified against the raw worksheet XML; an independent
+  second-engine (openpyxl) full-row comparison reports 0 mismatches. Positions
+  requested (355,550) and certified (266,330) equal DOL's published Selected
+  Statistics; the one bare-SOC forestry application (45-4011, 35 certified
+  positions, omitted from the published occupation summary of 15,345) is retained
+  verbatim and gate-protected.
+quick_start_sql: |
+  SELECT worksite_state, sum(total_workers_certified) AS certified
+  FROM db.applications GROUP BY 1 ORDER BY 2 DESC LIMIT 10;
+footer: |
+  A fresh implementation reconciled to the lost private "RC2" build: RC2's recorded
+  20,741 applications and 143,710 appendix rows match this edition exactly
+  (identifying RC2's edition as this same FY2026 Q4 disclosure); RC2's
+  excluded-field list is unrecoverable, so all 125 published columns are kept
+  (documented divergence). Worker counts are declared positions (flow), not
+  people: application totals are NULL for withdrawn/denied/rejected cases and
+  Appendix A per-worksite totals are appearances that can exceed a case's
+  certified count. Wages/hours are IEEE DOUBLE as stored by the workbook; 19
+  typed-cell artifacts (Excel booleans / a date serial in free-text columns) are
+  individually recorded in the build repository's evidence. Differs from the
+  registry's dol-visas database (H-1B LCA + PERM, multi-year): this is H-2B only,
+  one edition, application + appendix grain.
+  Source page: https://www.dol.gov/agencies/eta/foreign-labor/performance
+  (dol.gov 403s browser-like User-Agents; plain requests work).
+  Build pipeline and documentation: https://github.com/ian-nason/h2b-database

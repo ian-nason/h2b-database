@@ -1,0 +1,54 @@
+== https://www.dol.gov/media/H-2B_Disclosure_Data_FY2026_Q4.xlsx
+HTTP/2 200 
+content-length: 76982574
+content-type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+etag: "72a8e58f0de4786025c467e3599a2571:1794494785.045511"
+last-modified: Thu, 12 Nov 2026 14:46:25 GMT
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_A_FY2026_Q4.xlsx
+HTTP/2 200 
+content-type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+content-length: 7547779
+last-modified: Thu, 12 Nov 2026 14:29:10 GMT
+etag: "6af5cd36-732b83"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_C_FY2026_Q4.xlsx
+HTTP/2 200 
+content-type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+content-length: 7883293
+last-modified: Thu, 12 Nov 2026 14:28:46 GMT
+etag: "6af5cd1e-784a1d"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_D_FY2026_Q4.xlsx
+HTTP/2 200 
+content-type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+content-length: 30356
+last-modified: Thu, 12 Nov 2026 14:27:16 GMT
+etag: "6af5ccc4-7694"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Record_Layout_FY2026_Q4.pdf
+HTTP/2 200 
+content-type: application/pdf
+content-length: 254630
+last-modified: Thu, 12 Nov 2026 14:27:02 GMT
+etag: "6af5ccb6-3e2a6"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_A_Record_Layout_FY2026_Q4.pdf
+HTTP/2 200 
+content-type: application/pdf
+content-length: 177084
+last-modified: Thu, 12 Nov 2026 14:27:12 GMT
+etag: "6af5ccc0-2b3bc"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_C_Record_Layout_FY2026_Q4.pdf
+HTTP/2 200 
+content-type: application/pdf
+content-length: 177111
+last-modified: Thu, 12 Nov 2026 14:27:11 GMT
+etag: "6af5ccbf-2b3d7"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Appendix_D_Record_Layout_FY2026_Q4.pdf
+HTTP/2 200 
+content-type: application/pdf
+content-length: 187295
+last-modified: Thu, 12 Nov 2026 14:27:08 GMT
+etag: "6af5ccbc-2db9f"
+== https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/H-2B_Selected_Statistics_FY2026_Q4.pdf
+HTTP/2 200 
+content-type: application/pdf
+content-length: 372698
+last-modified: Thu, 12 Nov 2026 14:07:17 GMT
+etag: "6af5c815-5afda"
