@@ -1,0 +1,6 @@
+{
+  "git_commit": "ca8bf7cc0e5cb0a9cb4f68f21d29a1d38b270d5d",
+  "command": "build_database.py --data-dir /home/inason/datapond-scratch/run-20261221-fable/h2b/source --out data/h2b.duckdb --validation-out evidence/validation.json --build-receipt-out evidence/build-receipt.json --temp-dir /home/inason/datapond-scratch/run-20261221-fable/h2b/tmp",
+  "environment": "python 3.12.3, duckdb 1.5.5, Linux x86_64",
+  "built_at": "2026-12-21T03:18:40Z"
+}

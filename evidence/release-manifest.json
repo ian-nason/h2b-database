@@ -1,13 +1,14 @@
 {
   "attach_file": "h2b.duckdb",
   "build": {
-    "built_at": "2026-12-21T03:15:56Z",
-    "command": "tools/publish_scoped.py --db data/h2b.duckdb --manifest-out evidence/release-manifest.json",
+    "built_at": "2026-12-21T03:18:40Z",
+    "command": "build_database.py --data-dir /home/inason/datapond-scratch/run-20261221-fable/h2b/source --out data/h2b.duckdb --validation-out evidence/validation.json --build-receipt-out evidence/build-receipt.json --temp-dir /home/inason/datapond-scratch/run-20261221-fable/h2b/tmp",
     "environment": "python 3.12.3, duckdb 1.5.5, Linux x86_64",
-    "git_commit": "76308738519abfbfdcf609c01e74f15f049cdf85"
+    "git_commit": "ca8bf7cc0e5cb0a9cb4f68f21d29a1d38b270d5d"
   },
   "coverage": {
-    "data_date_range": "FY2026 (H-2B disclosure, FY2026 Q4 edition)"
+    "data_date_range": "FY2026 (H-2B disclosure, FY2026 Q4 edition)",
+    "last_rebuilt": "2026-12-21"
   },
   "dataset_id": "dol-h2b",
   "dictionary_file": "DICTIONARY.md",
@@ -16,7 +17,7 @@
       "bytes": 4468736,
       "name": "h2b.duckdb",
       "role": "database",
-      "sha256": "3c52974cfd3aaeb6faf473f9495d9af684a5cfb316da8e38fab89cf40928c293"
+      "sha256": "4eb2d2def19577ac41f54bfcb222685a51009f35ab2aaeebcf4d126b6550e0e4"
     },
     {
       "bytes": 4082,
@@ -27,6 +28,12 @@
   ],
   "hf_repo": "Nason/h2b-database",
   "manifest_version": 1,
+  "publication": {
+    "command": "tools/publish_scoped.py --db data/h2b.duckdb --build-receipt evidence/build-receipt.json --manifest-out evidence/release-manifest.json",
+    "environment": "python 3.12.3, duckdb 1.5.5, Linux x86_64",
+    "git_commit": "ca8bf7cc0e5cb0a9cb4f68f21d29a1d38b270d5d",
+    "published_at": "2026-12-21T03:19:47Z"
+  },
   "rights": {
     "license": "other",
     "license_link": "https://www.usa.gov/government-works",
@@ -145,20 +152,20 @@
     "source_page": "https://www.dol.gov/agencies/eta/foreign-labor/performance"
   },
   "verified": {
-    "data_revision": "fc557d5dfc1639938288dcb588d56c55109658a5",
+    "data_revision": "d0860ebe479e21a19e08a676a139f4f935ef14e5",
     "methods": {
       "DICTIONARY.md": "git-blob-sha1",
       "README.md": "git-blob-sha1",
       "h2b.duckdb": "lfs-sha256",
       "release-manifest.json": "git-blob-sha1"
     },
-    "revision": "10932a84d92b8f15ea50378f846dbeb6eaaca520",
+    "revision": "0527ea4181d051b9d5368ba4ec3385c0d158da71",
     "urls": {
-      "DICTIONARY.md": "https://huggingface.co/datasets/Nason/h2b-database/resolve/10932a84d92b8f15ea50378f846dbeb6eaaca520/DICTIONARY.md",
-      "README.md": "https://huggingface.co/datasets/Nason/h2b-database/resolve/10932a84d92b8f15ea50378f846dbeb6eaaca520/README.md",
-      "h2b.duckdb": "https://huggingface.co/datasets/Nason/h2b-database/resolve/10932a84d92b8f15ea50378f846dbeb6eaaca520/h2b.duckdb",
-      "release-manifest.json": "https://huggingface.co/datasets/Nason/h2b-database/resolve/10932a84d92b8f15ea50378f846dbeb6eaaca520/release-manifest.json"
+      "DICTIONARY.md": "https://huggingface.co/datasets/Nason/h2b-database/resolve/0527ea4181d051b9d5368ba4ec3385c0d158da71/DICTIONARY.md",
+      "README.md": "https://huggingface.co/datasets/Nason/h2b-database/resolve/0527ea4181d051b9d5368ba4ec3385c0d158da71/README.md",
+      "h2b.duckdb": "https://huggingface.co/datasets/Nason/h2b-database/resolve/0527ea4181d051b9d5368ba4ec3385c0d158da71/h2b.duckdb",
+      "release-manifest.json": "https://huggingface.co/datasets/Nason/h2b-database/resolve/0527ea4181d051b9d5368ba4ec3385c0d158da71/release-manifest.json"
     },
-    "verified_at": "2026-12-21T03:16:11Z"
+    "verified_at": "2026-12-21T03:19:49Z"
   }
 }

@@ -21,7 +21,8 @@
     "samples": 38,
     "files_scanned": [
       "data/h2b.duckdb",
-      "DICTIONARY.md"
+      "DICTIONARY.md",
+      "README.md"
     ],
     "leaks_found": 0,
     "results": [

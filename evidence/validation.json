@@ -242,5 +242,6 @@
     "_columns": 7
   },
   "output": "data/h2b.duckdb",
-  "status": "ok"
+  "status": "ok",
+  "build_receipt": "evidence/build-receipt.json"
 }
