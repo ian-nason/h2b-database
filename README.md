@@ -20,26 +20,9 @@ Source page: [OFLC Performance Data](https://www.dol.gov/agencies/eta/foreign-la
 Note: dol.gov historically returns 403 to browser-like User-Agents but 200 to
 plain requests (default `curl` / `requests`).
 
-## A fresh implementation, reconciled to the lost RC2
-
-The prior private "H-2B RC2" database is unrecoverable. This repository is a
-new, from-source implementation; RC2's recorded figures are used as
-**reconciliation targets** and every one of them agrees:
-
-| RC2 recorded | This build | |
-|---|---:|---|
-| 20,741 applications | 20,741 | AGREES — identifies RC2's edition as this same FY2026 Q4 disclosure |
-| 143,710 appendix rows | 143,710 (Appendix A) | AGREES |
-| "35 bare forestry positions" retained | 35 | AGREES (see below) |
-
-Divergences, stated explicitly:
-
-- **Excluded fields.** RC2 verified "excluded-field absence", but its exclusion
-  list is unrecoverable. This build keeps **all 125** published disclosure
-  columns. (The data is DOL's public disclosure file; employer/attorney business
-  contact columns appear exactly as DOL publishes them.)
-- **Scope.** RC2's recorded gates covered the applications + appendix grain;
-  this build additionally ingests Appendices C and D from the same edition.
+All **125** published disclosure columns are kept. The data is DOL's public
+disclosure file; employer/attorney business contact columns appear exactly as
+DOL publishes them.
 
 ## The forestry sentinel (GATE C)
 
@@ -57,7 +40,7 @@ code disappears, changes count, or gets normalized into the dotted code.
   contains exactly one worksheet (no residual pages).
 - **GATE B** — row counts, case-status distribution, and position totals match
   the pinned baseline; positions requested (355,550) and certified (266,330)
-  equal DOL's published Selected Statistics; RC2 targets agree.
+  equal DOL's published Selected Statistics.
 - **GATE C** — the forestry sentinel above.
 - **GATE D** — the xlsx date trap: with `all_varchar`, DuckDB's `read_xlsx`
   returns Excel date serials (`'46268'`). Every date column is gated by a
@@ -65,9 +48,8 @@ code disappears, changes count, or gets normalized into the dotted code.
   are verified against the raw worksheet XML.
 - **Independent full-row comparison** (`tools/full_row_compare.py`) — every row
   of `applications` (20,741 × 125, keyed by CASE_NUMBER) and
-  `appendix_a_worksites` (143,710 × 13, as a multiset) is re-read with a second
-  engine (openpyxl) and compared cell-by-cell: **0 mismatches**, with 19
-  typed-cell artifacts individually recorded (below). Receipt:
+  `appendix_a_worksites` (143,710 × 13, as a multiset) can be re-read with a
+  second engine (openpyxl) and compared cell-by-cell. Receipt:
   `evidence/full-row-comparison.json`.
 
 ## Semantics and known artifacts
@@ -105,7 +87,7 @@ The registry's `dol-visas` database covers the **H-1B LCA and PERM** disclosure
 programs (FY2015–FY2026, millions of rows, program-level grain). This database
 is different: it is the **H-2B program only**, one **edition** (FY2026 Q4),
 at **application + appendix grain** including worksites, recruiters and
-employer-clients, with the RC2 reconciliation gates above. They do not overlap.
+employer-clients. They do not overlap.
 
 ## Build
 
