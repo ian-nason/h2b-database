@@ -1,48 +1,59 @@
 #!/usr/bin/env python3
-"""Build the DOL OFLC H-2B disclosure database (FY2026 Q4 edition, posted
-November 12, 2026) from the official disclosure workbook plus the three appendix
-workbooks on dol.gov.
+"""Build the SCOPED DOL OFLC H-2B disclosure database (FY2026 Q4 edition).
 
-This is a FRESH implementation. The prior private "H-2B RC2" database is
-unrecoverable; its recorded figures are used here only as reconciliation targets:
+This build implements the recovered release scope of the original private
+"RC2" H-2B database: a fixed projection of the official FY2026 Q4 disclosure
+workbook and Appendix A workbook, nothing else.
 
-* RC2 held 20,741 applications - this edition's disclosure file has exactly
-  20,741 rows (AGREES; the counts identify RC2's edition as this same FY2026 Q4
-  disclosure, posted 2026-11-12).
-* RC2 held 143,710 appendix rows - Appendix A here has exactly 143,710 rows
-  (AGREES).
-* RC2 retained "the 35 bare forestry positions instead of forcing a published
-  summary total": this file contains exactly one application with the bare SOC
-  code '45-4011' (vs. the dotted '45-4011.00' on 314 applications) carrying 35
-  certified positions. DOL's published FY2026 Selected Statistics credit
-  Forest and Conservation Workers with 15,345 certified positions - the dotted
-  code only. We keep both codes verbatim and never merge them (GATE C).
-* RC2's excluded-field list is NOT recoverable. This build keeps all 125
-  published disclosure columns; the divergence is documented, not hidden.
+Scope (the permitted projection, exactly):
 
-Grain and semantics:
+* ``applications`` - 20,741 rows, the 21 retained source fields
+  (RETAINED_APPLICATIONS below) plus row provenance
+  (edition, program, source_file, source_row).
+* ``appendix_a_worksites`` - 143,710 rows, the 9 retained source fields
+  (RETAINED_APPENDIX_A below) plus the same row provenance.
+* ``sources`` - pins (URL, SHA-256, bytes) of the two parsed workbooks and
+  three companion control documents. Field-scope notes NAME excluded fields;
+  no excluded value is ever copied.
 
-* ``applications``   - one row per H-2B application (ETA-9142B), 20,741 rows.
-* ``appendix_a_worksites`` - one row per additional worksite/crew entry
-  (Appendix A), 143,710 rows. Application-grain and appendix-grain stay in
-  separate tables; nothing is joined, aggregated, or deduplicated. Full-row
-  duplicate counts are measured and recorded (0 in this edition) but equal rows
-  would be KEPT - "do not delete equal projected rows".
-* ``appendix_c_recruiters`` (178,394) and ``appendix_d_employer_clients`` (69)
-  complete the published appendix set for the edition.
-* Worker-count semantics: TOTAL_WORKERS_REQUESTED / TOTAL_WORKERS_CERTIFIED are
-  positions declared on the application (a flow of requested/certified
-  positions, not a stock of people; NULL for withdrawn/denied/rejected cases).
-  Appendix A TOTAL_WORKERS are per-worksite appearances of those same
-  positions; summing them across a case can exceed the case's certified total.
-* xlsx date trap: with ``all_varchar`` DuckDB's read_xlsx returns Excel date
-  serials ('46268'). Every date column is gated by a digits-only regex and cast
-  explicitly via the 1899-12-30 epoch; sample cells are verified against the
-  raw worksheet XML (GATE D). JOB_ORDER_SUBMIT_DATE is a fractional serial and
-  becomes a TIMESTAMP (seconds resolution).
-* Wages/hours are stored as DOUBLE: the workbook itself stores IEEE doubles
-  (e.g. 19.190000000000001); DOUBLE preserves the stored value exactly rather
-  than forcing the 2-decimal display rounding.
+Exclusions (named, never loaded): employer/person names, FEINs, contacts,
+detailed addresses/postal fields, recruiter fields, employer-entered job
+titles and open text on the application file; Appendix A additionally
+excludes ADDITIONAL_EMPLOYMENT_INFORMATION, MSA_NAME_OES_AREA_TITLE,
+WORKSITE_CITY and WORKSITE_COUNTY. Appendices C and D are out of scope
+entirely.
+
+Build provenance - excluded values never enter the output file:
+
+* The database is built fresh from the pinned source workbooks; it is NOT
+  derived from any previously published (broader) database file.
+* Each workbook is exposed to DuckDB only through a projection VIEW that
+  selects the retained columns; the typed tables are CREATE TABLE ... AS
+  SELECT from those views. No table - temporary or persistent - ever
+  materializes an excluded column, so no excluded value can reach the
+  output file (including its free pages).
+* ``source_row`` is the workbook sheet row number (header = row 1, first
+  data row = 2); the independent verifier (tools/full_row_compare.py)
+  re-reads both workbooks with openpyxl and compares every retained cell
+  keyed by source_row, which also proves the ingestion order.
+
+Grain and semantics (unchanged from the disclosure files):
+
+* Application-grain and appendix-grain stay in separate tables; nothing is
+  joined, aggregated, or deduplicated; equal projected rows are kept.
+* TOTAL_WORKERS_REQUESTED / TOTAL_WORKERS_CERTIFIED are positions declared
+  on the application (flow, not people; NULL where no determination issued
+  a count - 5,055 cases). Appendix A TOTAL_WORKERS are per-worksite
+  appearances of those positions; a raw left join has 150,554 rows and its
+  sums are NOT position totals (GATE B records this trap).
+* SOC codes are literal: the dotted '45-4011.00' subtotal (15,345 certified
+  positions) is DISTINCT from the bare '45-4011' application (35 positions);
+  both raw codes are kept verbatim and never merged (GATE C).
+* xlsx date trap: with ``all_varchar`` DuckDB's read_xlsx returns Excel
+  date serials ('46268'). Every date column is gated by a digits-only regex
+  and cast explicitly via the 1899-12-30 epoch; sample cells are verified
+  against the raw worksheet XML (GATE D) and every typed date is re-checked
+  by the independent openpyxl comparison, including NULLs.
 
 Usage:
     python build_database.py --data-dir data/source --out data/h2b.duckdb \
@@ -61,30 +72,27 @@ import zipfile
 from pathlib import Path
 
 SOURCE_PAGE = "https://www.dol.gov/agencies/eta/foreign-labor/performance"
-EDITION = "H-2B disclosure data, FY2026 Q4 (full fiscal year 2026; files posted 2026-11-12)"
+EDITION_LONG = "H-2B disclosure data, FY2026 Q4 (full fiscal year 2026; files posted 2026-11-12)"
+EDITION = "FY2026Q4"   # row-provenance value (matches the recovered RC2 convention)
+PROGRAM = "H-2B"
 RETRIEVED = "2026-12-20"
 
 MEDIA = "https://www.dol.gov/media/"
 PDFS = "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/"
 
+MAIN_XLSX = "H-2B_Disclosure_Data_FY2026_Q4.xlsx"
+APPENDIX_A_XLSX = "H-2B_Appendix_A_FY2026_Q4.xlsx"
+
 # (file, role, table, url, sha256, bytes, last_modified)
 SOURCES = [
-    ("H-2B_Disclosure_Data_FY2026_Q4.xlsx", "export", "applications",
-     MEDIA + "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+    (MAIN_XLSX, "export", "applications",
+     MEDIA + MAIN_XLSX,
      "205ea191adb17e042869ecdb526b88975ff0bdf29cc701ffb5707e89559641ea", 76982574,
      "Thu, 12 Nov 2026 14:46:25 GMT"),
-    ("H-2B_Appendix_A_FY2026_Q4.xlsx", "export", "appendix_a_worksites",
-     PDFS + "H-2B_Appendix_A_FY2026_Q4.xlsx",
+    (APPENDIX_A_XLSX, "export", "appendix_a_worksites",
+     PDFS + APPENDIX_A_XLSX,
      "2c4f5e20ce75ee384e6c4a5203c846d682e70871e4400340a50c8bc47946714e", 7547779,
      "Thu, 12 Nov 2026 14:29:10 GMT"),
-    ("H-2B_Appendix_C_FY2026_Q4.xlsx", "export", "appendix_c_recruiters",
-     PDFS + "H-2B_Appendix_C_FY2026_Q4.xlsx",
-     "303495aca20859e78fd66be0d8282b9057dfef7c4ad8ae63184ea3845e6be539", 7883293,
-     "Thu, 12 Nov 2026 14:28:46 GMT"),
-    ("H-2B_Appendix_D_FY2026_Q4.xlsx", "export", "appendix_d_employer_clients",
-     PDFS + "H-2B_Appendix_D_FY2026_Q4.xlsx",
-     "bdfce5eecf88f1df350875543355ef9368d15418f432994df371e2d17a1d4bb2", 30356,
-     "Thu, 12 Nov 2026 14:27:16 GMT"),
     ("H-2B_Record_Layout_FY2026_Q4.pdf", "control", None,
      PDFS + "H-2B_Record_Layout_FY2026_Q4.pdf",
      "55ae8e966efe18cbed5aaa798f4c77c5bdd15cd9e2beb55f738323fb1c4c5176", 254630,
@@ -93,30 +101,63 @@ SOURCES = [
      PDFS + "H-2B_Appendix_A_Record_Layout_FY2026_Q4.pdf",
      "80e01a57602ab7020fc3e853ff17903c1e73bdc0f903524e3b6e7c690cfde3a9", 177084,
      "Thu, 12 Nov 2026 14:27:12 GMT"),
-    ("H-2B_Appendix_C_Record_Layout_FY2026_Q4.pdf", "control", None,
-     PDFS + "H-2B_Appendix_C_Record_Layout_FY2026_Q4.pdf",
-     "f8f66aec89755e46af8e1f45947f8123a67eb4d457b2a7e437454922ed442726", 177111,
-     "Thu, 12 Nov 2026 14:27:11 GMT"),
-    ("H-2B_Appendix_D_Record_Layout_FY2026_Q4.pdf", "control", None,
-     PDFS + "H-2B_Appendix_D_Record_Layout_FY2026_Q4.pdf",
-     "ac14d0880131b31dd98e517ffde80c9bc8337116601c142c6aa13f708cbd048a", 187295,
-     "Thu, 12 Nov 2026 14:27:08 GMT"),
     ("H-2B_Selected_Statistics_FY2026_Q4.pdf", "control", None,
      PDFS + "H-2B_Selected_Statistics_FY2026_Q4.pdf",
      "cd527df129e20acdcb57da5b62615f3ee70b613cc20f515b657238caa0a4e229", 372698,
      "Thu, 12 Nov 2026 14:07:17 GMT"),
 ]
 
-# Reconciliation targets recorded from the lost RC2 database (counts only; the
-# implementation itself is unrecoverable).
-RC2_TARGETS = {"applications": 20741, "appendix_rows": 143710}
+# ---------------------------------------------------------------------------
+# The recovered release scope (the permitted projection, exactly).
 
-# This edition's pinned structural baseline (fresh, measured 2026-12-20).
+RETAINED_APPLICATIONS = [
+    "CASE_NUMBER", "CASE_STATUS", "RECEIVED_DATE", "DECISION_DATE",
+    "CAP_SUBJECT_WORKERS", "CAP_EXEMPT_WORKERS", "SOC_CODE", "SOC_TITLE",
+    "TOTAL_WORKERS_REQUESTED", "TOTAL_WORKERS_CERTIFIED",
+    "REQUESTED_BEGIN_DATE", "REQUESTED_END_DATE",
+    "EMPLOYMENT_BEGIN_DATE", "EMPLOYMENT_END_DATE",
+    "NATURE_OF_TEMPORARY_NEED", "EMPLOYER_STATE", "NAICS_CODE",
+    "WORKSITE_STATE", "BASIC_WAGE_RATE_FROM", "BASIC_WAGE_RATE_TO", "PER",
+]
+RETAINED_APPENDIX_A = [
+    "CASE_NUMBER", "WORKSITE_STATE", "CREW_ID", "TOTAL_WORKERS",
+    "BEGIN_DATE", "END_DATE", "BASIC_WAGE_RATE_FROM", "BASIC_WAGE_RATE_TO", "PER",
+]
+PROVENANCE_COLS = ["edition", "program", "source_file", "source_row"]
+
+# Named exclusions (names only - values are never read into any table).
+EXCLUDED_APPENDIX_A = [
+    "WORKSITE_CITY", "WORKSITE_COUNTY", "MSA_NAME_OES_AREA_TITLE",
+    "ADDITIONAL_EMPLOYMENT_INFORMATION",
+]
+EXCLUDED_APPLICATION_CATEGORIES = (
+    "employer/person names, FEINs, contacts, detailed addresses/postal fields, "
+    "recruiter fields, employer-entered job titles, open text"
+)
+
+# Typed columns within the retained projection.
+APPLICATIONS_DATE_COLS = [
+    "RECEIVED_DATE", "DECISION_DATE", "REQUESTED_BEGIN_DATE", "REQUESTED_END_DATE",
+    "EMPLOYMENT_BEGIN_DATE", "EMPLOYMENT_END_DATE",
+]
+APPLICATIONS_BIGINT_COLS = [
+    "CAP_SUBJECT_WORKERS", "CAP_EXEMPT_WORKERS",
+    "TOTAL_WORKERS_REQUESTED", "TOTAL_WORKERS_CERTIFIED",
+]
+APPLICATIONS_DOUBLE_COLS = ["BASIC_WAGE_RATE_FROM", "BASIC_WAGE_RATE_TO"]
+APPENDIX_A_DATE_COLS = ["BEGIN_DATE", "END_DATE"]
+APPENDIX_A_BIGINT_COLS = ["TOTAL_WORKERS"]
+APPENDIX_A_DOUBLE_COLS = ["BASIC_WAGE_RATE_FROM", "BASIC_WAGE_RATE_TO"]
+
+EPOCH = "DATE '1899-12-30'"  # Excel 1900 date system as stored in xlsx
+
+# ---------------------------------------------------------------------------
+# Control totals (recovered from the RC2 receipts + DOL's published FY2026
+# Selected Statistics; every number is re-measured by GATE B).
+
 BASELINE = {
     "applications": 20741,
     "appendix_a_worksites": 143710,
-    "appendix_c_recruiters": 178394,
-    "appendix_d_employer_clients": 69,
     "status_counts": {
         "Determination Issued - Certification": 14035,
         "Withdrawn": 3749,
@@ -128,32 +169,17 @@ BASELINE = {
     },
     "positions_requested": 355550,   # equals the published Selected Statistics
     "positions_certified": 266330,   # equals the published Selected Statistics
+    "missing_certified": 5055,       # cases with no certified-position count
+    "decision_quarters": {"Q1": 1807, "Q2": 8541, "Q3": 6745, "Q4": 3648},
     "forestry_dotted_code": "45-4011.00",
     "forestry_dotted_certified": 15345,  # the published occupation summary value
     "forestry_bare_code": "45-4011",
     "forestry_bare_applications": 1,
     "forestry_bare_certified": 35,       # retained, NOT merged into the summary
+    "appendix_orphan_case_numbers": 0,
+    "cases_without_appendix_rows": 6844,
+    "raw_left_join_rows": 150554,        # a trap, never a position total
 }
-
-APPLICATIONS_DATE_COLS = [
-    "RECEIVED_DATE", "DECISION_DATE", "REQUESTED_BEGIN_DATE", "REQUESTED_END_DATE",
-    "EMPLOYMENT_BEGIN_DATE", "EMPLOYMENT_END_DATE",
-]
-APPLICATIONS_TS_COLS = ["JOB_ORDER_SUBMIT_DATE"]
-APPLICATIONS_BIGINT_COLS = [
-    "CAP_SUBJECT_WORKERS", "CAP_EXEMPT_WORKERS", "TOTAL_WORKERS_REQUESTED",
-    "TOTAL_WORKERS_CERTIFIED", "SUPERVISE_HOW_MANY", "TRAINING_MONTHS",
-    "WORK_EXPERIENCE_MONTHS",
-]
-APPLICATIONS_DOUBLE_COLS = [
-    "ANTICIPATED_NUMBER_OF_HOURS", "BASIC_WAGE_RATE_FROM", "BASIC_WAGE_RATE_TO",
-    "OVERTIME_RATE_FROM", "OVERTIME_RATE_TO",
-]
-APPENDIX_A_DATE_COLS = ["BEGIN_DATE", "END_DATE"]
-APPENDIX_A_BIGINT_COLS = ["TOTAL_WORKERS"]
-APPENDIX_A_DOUBLE_COLS = ["BASIC_WAGE_RATE_FROM", "BASIC_WAGE_RATE_TO"]
-
-EPOCH = "DATE '1899-12-30'"  # Excel 1900 date system as stored in xlsx
 
 
 class BuildError(RuntimeError):
@@ -220,20 +246,125 @@ def raw_cell(xlsx: Path, ref: str) -> str:
     raise BuildError(f"cell {ref} not found in {xlsx.name}")
 
 
+def col_letter(idx0: int) -> str:
+    """0-based column index -> xlsx column letter."""
+    out = ""
+    n = idx0 + 1
+    while n:
+        n, r = divmod(n - 1, 26)
+        out = chr(65 + r) + out
+    return out
+
+
+def make_projection_views(con, data_dir: Path, report: dict) -> None:
+    """Expose each workbook ONLY through a retained-column projection view.
+
+    The full-width read_xlsx relation exists solely as a query-time source for
+    these views; no table (temporary or persistent) ever materializes an
+    excluded column, so excluded values cannot enter the output file.
+    """
+    specs = [
+        ("m_raw", data_dir / MAIN_XLSX, RETAINED_APPLICATIONS, 125, None),
+        ("a_raw", data_dir / APPENDIX_A_XLSX, RETAINED_APPENDIX_A, 13, EXCLUDED_APPENDIX_A),
+    ]
+    headers = {}
+    for view, path, retained, expect_ncols, expect_excluded in specs:
+        cols = [r[0] for r in con.execute(
+            f"DESCRIBE SELECT * FROM read_xlsx('{path}', all_varchar=true)").fetchall()]
+        if len(cols) != expect_ncols:
+            raise BuildError(f"{path.name}: expected {expect_ncols} source columns, found {len(cols)}")
+        missing = [c for c in retained if c not in cols]
+        if missing:
+            raise BuildError(f"{path.name}: retained columns missing from source: {missing}")
+        if expect_excluded:
+            absent = [c for c in expect_excluded if c not in cols]
+            if absent:
+                raise BuildError(f"{path.name}: expected excluded columns not in source: {absent}")
+        sel = ", ".join(f'"{c}"' for c in retained)
+        con.execute(f"CREATE VIEW {view} AS SELECT {sel} FROM "
+                    f"read_xlsx('{path}', all_varchar=true)")
+        headers[path.name] = {"source_columns": len(cols),
+                              "retained": len(retained),
+                              "retained_positions": {c: cols.index(c) for c in retained}}
+    report["projection"] = headers
+    report["projection"]["note"] = (
+        "Workbooks are read only through retained-column projection views; "
+        "no excluded column is ever materialized in any table.")
+
+
+def build_tables(con) -> None:
+    """Typed CTAS from the projection views, with row provenance."""
+    def cast_expr(col: str, kind: str) -> str:
+        q = f'"{col}"'
+        if kind == "date":
+            return f'CAST({EPOCH} + INTERVAL (CAST({q} AS INTEGER)) DAY AS DATE) AS "{col.lower()}"'
+        if kind == "bigint":
+            return f'CAST({q} AS BIGINT) AS "{col.lower()}"'
+        if kind == "double":
+            return f'CAST({q} AS DOUBLE) AS "{col.lower()}"'
+        return f'{q} AS "{col.lower()}"'
+
+    plans = [
+        ("m_raw", "applications", MAIN_XLSX, RETAINED_APPLICATIONS,
+         APPLICATIONS_DATE_COLS, APPLICATIONS_BIGINT_COLS, APPLICATIONS_DOUBLE_COLS),
+        ("a_raw", "appendix_a_worksites", APPENDIX_A_XLSX, RETAINED_APPENDIX_A,
+         APPENDIX_A_DATE_COLS, APPENDIX_A_BIGINT_COLS, APPENDIX_A_DOUBLE_COLS),
+    ]
+    for view, tname, fname, retained, dates, bigints, doubles in plans:
+        kinds = {c: "date" for c in dates}
+        kinds.update({c: "bigint" for c in bigints})
+        kinds.update({c: "double" for c in doubles})
+        select = ", ".join(cast_expr(c, kinds.get(c, "varchar")) for c in retained)
+        # source_row = workbook sheet row (header = 1, first data row = 2);
+        # ingest runs single-threaded so row_number() follows file order, and the
+        # independent openpyxl comparison re-proves every row by this key.
+        con.execute(
+            f"CREATE TABLE db.{tname} AS SELECT {select}, "
+            f"'{EDITION}' AS edition, '{PROGRAM}' AS program, "
+            f"'{fname}' AS source_file, "
+            f"row_number() OVER () + 1 AS source_row "
+            f"FROM {view}")
+
+    con.execute("""
+        CREATE TABLE db.sources (
+            file_name VARCHAR PRIMARY KEY,
+            role VARCHAR NOT NULL,
+            db_table VARCHAR,
+            url VARCHAR NOT NULL,
+            sha256 VARCHAR NOT NULL,
+            bytes BIGINT NOT NULL,
+            last_modified VARCHAR,
+            retrieved DATE NOT NULL,
+            edition VARCHAR NOT NULL,
+            field_scope VARCHAR
+        )""")
+    scope_notes = {
+        MAIN_XLSX: (f"{len(RETAINED_APPLICATIONS)} of 125 source fields retained "
+                    f"({', '.join(RETAINED_APPLICATIONS)}); excluded categories (names only, "
+                    f"values never loaded): {EXCLUDED_APPLICATION_CATEGORIES}."),
+        APPENDIX_A_XLSX: (f"{len(RETAINED_APPENDIX_A)} of 13 source fields retained "
+                          f"({', '.join(RETAINED_APPENDIX_A)}); excluded (names only, values "
+                          f"never loaded): {', '.join(EXCLUDED_APPENDIX_A)}."),
+    }
+    for name, role, table, url, sha, size, lm in SOURCES:
+        con.execute("INSERT INTO db.sources VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    [name, role, table, url, sha, size, lm, RETRIEVED, EDITION_LONG,
+                     scope_notes.get(name)])
+
+
 def gate_dates(con, data_dir: Path, report: dict) -> None:
-    """GATE D: date columns are digits-only serials; sample cells agree between the
-    raw worksheet XML and the typed database values."""
-    checks = {}
-    for view, cols in (("m", APPLICATIONS_DATE_COLS + APPLICATIONS_BIGINT_COLS),
-                       ("a", APPENDIX_A_DATE_COLS + APPENDIX_A_BIGINT_COLS)):
+    """GATE D: date columns are digits-only serials, numeric columns match a
+    decimal regex, and sample cells agree between the raw worksheet XML and the
+    typed database values (fetched by source_row, not scan luck)."""
+    for view, cols in (("m_raw", APPLICATIONS_DATE_COLS + APPLICATIONS_BIGINT_COLS),
+                       ("a_raw", APPENDIX_A_DATE_COLS + APPENDIX_A_BIGINT_COLS)):
         for c in cols:
             n = con.execute(
                 f"SELECT count(*) FROM {view} WHERE \"{c}\" IS NOT NULL "
                 f"AND NOT regexp_matches(\"{c}\", '^[0-9]+$')").fetchone()[0]
             if n:
                 raise BuildError(f"GATE D: non-integer values in {view}.{c}: {n}")
-    for view, cols in (("m", APPLICATIONS_TS_COLS + APPLICATIONS_DOUBLE_COLS),
-                       ("a", APPENDIX_A_DOUBLE_COLS)):
+    for view, cols in (("m_raw", APPLICATIONS_DOUBLE_COLS), ("a_raw", APPENDIX_A_DOUBLE_COLS)):
         for c in cols:
             n = con.execute(
                 f"SELECT count(*) FROM {view} WHERE \"{c}\" IS NOT NULL "
@@ -241,81 +372,93 @@ def gate_dates(con, data_dir: Path, report: dict) -> None:
             if n:
                 raise BuildError(f"GATE D: non-numeric values in {view}.{c}: {n}")
 
-    # Sample verification against the raw workbook XML. Column letters are fixed
-    # by the pinned layouts: applications C=RECEIVED_DATE, D=DECISION_DATE;
-    # appendix A I=BEGIN_DATE, J=END_DATE. Row 2 is the first data row.
+    # Sample verification against the raw workbook XML, located by header
+    # position (not hardcoded letters), compared at source_row = 2.
     import datetime as dt
     epoch = dt.date(1899, 12, 30)
+    checks = {}
     samples = [
-        ("H-2B_Disclosure_Data_FY2026_Q4.xlsx", "C2", "m", "RECEIVED_DATE"),
-        ("H-2B_Disclosure_Data_FY2026_Q4.xlsx", "D2", "m", "DECISION_DATE"),
-        ("H-2B_Appendix_A_FY2026_Q4.xlsx", "I2", "a", "BEGIN_DATE"),
-        ("H-2B_Appendix_A_FY2026_Q4.xlsx", "J2", "a", "END_DATE"),
+        (MAIN_XLSX, "applications", "RECEIVED_DATE"),
+        (MAIN_XLSX, "applications", "DECISION_DATE"),
+        (APPENDIX_A_XLSX, "appendix_a_worksites", "BEGIN_DATE"),
+        (APPENDIX_A_XLSX, "appendix_a_worksites", "END_DATE"),
     ]
-    for fname, ref, view, col in samples:
+    for fname, table, col in samples:
+        pos = report["projection"][fname]["retained_positions"][col]
+        ref = f"{col_letter(pos)}2"
         raw = raw_cell(data_dir / fname, ref)
         serial = int(float(raw))
         expected = epoch + dt.timedelta(days=serial)
         got = con.execute(
-            f"SELECT CAST({EPOCH} + INTERVAL (CAST(\"{col}\" AS INTEGER)) DAY AS DATE) "
-            f"FROM {view} LIMIT 1").fetchone()[0]
-        checks[f"{fname}!{ref}"] = {"raw_serial": raw, "converted": str(expected),
-                                    "db_first_row": str(got), "match": str(expected) == str(got)}
+            f"SELECT \"{col.lower()}\" FROM db.{table} WHERE source_row = 2").fetchone()[0]
+        checks[f"{fname}!{ref}"] = {"column": col, "raw_serial": raw,
+                                    "converted": str(expected), "db_source_row_2": str(got),
+                                    "match": str(expected) == str(got)}
         if str(expected) != str(got):
             raise BuildError(f"GATE D: sample date mismatch at {fname}!{ref}")
     report["date_gate"] = checks
 
 
 def reconcile(con, report: dict) -> None:
-    """GATE B/C: structural baseline, RC2 targets, published-summary agreement,
-    and the forestry sentinel."""
-    checks: dict = {"rc2_targets": dict(RC2_TARGETS), "baseline": {}}
+    """GATE B/C: control totals from the recovered handoff + published summary,
+    and the forestry sentinel. All queries run on the OUTPUT tables."""
+    checks: dict = {}
 
     counts = {
-        "applications": con.execute("SELECT count(*) FROM m").fetchone()[0],
-        "appendix_a_worksites": con.execute("SELECT count(*) FROM a").fetchone()[0],
-        "appendix_c_recruiters": con.execute("SELECT count(*) FROM c").fetchone()[0],
-        "appendix_d_employer_clients": con.execute("SELECT count(*) FROM d").fetchone()[0],
+        "applications": con.execute("SELECT count(*) FROM db.applications").fetchone()[0],
+        "appendix_a_worksites": con.execute(
+            "SELECT count(*) FROM db.appendix_a_worksites").fetchone()[0],
     }
     checks["row_counts"] = counts
     for k, v in counts.items():
         if v != BASELINE[k]:
             raise BuildError(f"GATE B: {k} rows {v} != pinned {BASELINE[k]}")
-    checks["rc2_reconciliation"] = {
-        "applications": {"rc2": RC2_TARGETS["applications"],
-                         "this_build": counts["applications"],
-                         "agrees": counts["applications"] == RC2_TARGETS["applications"]},
-        "appendix_rows": {"rc2": RC2_TARGETS["appendix_rows"],
-                          "this_build": counts["appendix_a_worksites"],
-                          "agrees": counts["appendix_a_worksites"] == RC2_TARGETS["appendix_rows"]},
-    }
-    if not all(v["agrees"] for v in checks["rc2_reconciliation"].values()):
-        raise BuildError("GATE B: RC2 reconciliation targets do not agree "
-                         f"({checks['rc2_reconciliation']})")
+
+    distinct_cases = con.execute(
+        "SELECT count(DISTINCT case_number) FROM db.applications").fetchone()[0]
+    checks["distinct_case_numbers"] = distinct_cases
+    if distinct_cases != BASELINE["applications"]:
+        raise BuildError(f"GATE B: distinct case numbers {distinct_cases}")
 
     status = dict(con.execute(
-        "SELECT CASE_STATUS, count(*) FROM m GROUP BY 1").fetchall())
+        "SELECT case_status, count(*) FROM db.applications GROUP BY 1").fetchall())
     checks["status_counts"] = status
     if status != BASELINE["status_counts"]:
         raise BuildError(f"GATE B: status counts changed: {status}")
 
-    req = con.execute("SELECT sum(CAST(TOTAL_WORKERS_REQUESTED AS BIGINT)) FROM m").fetchone()[0]
-    cert = con.execute("SELECT sum(CAST(TOTAL_WORKERS_CERTIFIED AS BIGINT)) FROM m").fetchone()[0]
-    checks["positions_requested"] = req
-    checks["positions_certified"] = cert
+    req, cert = con.execute(
+        "SELECT sum(total_workers_requested), sum(total_workers_certified) "
+        "FROM db.applications").fetchone()
+    checks["positions_requested"], checks["positions_certified"] = req, cert
     if req != BASELINE["positions_requested"] or cert != BASELINE["positions_certified"]:
         raise BuildError(f"GATE B: position totals changed: requested={req} certified={cert}")
 
+    missing_cert = con.execute(
+        "SELECT count(*) FROM db.applications WHERE total_workers_certified IS NULL").fetchone()[0]
+    checks["missing_certified"] = missing_cert
+    if missing_cert != BASELINE["missing_certified"]:
+        raise BuildError(f"GATE B: missing certified-position values {missing_cert} "
+                         f"!= {BASELINE['missing_certified']}")
+
+    # Decision quarters (US federal fiscal year 2026: Q1 = Oct-Dec 2025 ...).
+    quarters = dict(con.execute("""
+        SELECT 'Q' || CAST((((month(decision_date) + 2) % 12) // 3) + 1 AS VARCHAR), count(*)
+        FROM db.applications GROUP BY 1""").fetchall())
+    checks["decision_quarters"] = quarters
+    if quarters != BASELINE["decision_quarters"]:
+        raise BuildError(f"GATE B: decision quarters changed: {quarters}")
+    if sum(quarters.values()) != BASELINE["applications"]:
+        raise BuildError("GATE B: decision quarters do not cover every application")
+
     # GATE C: the forestry sentinel. One application carries the bare SOC code
-    # '45-4011' with 35 certified positions; the dotted code sums to the published
-    # 15,345. Both are kept verbatim; merging them (or dropping the 35 to force
-    # the published summary) fails the build.
+    # '45-4011' with 35 certified positions; the dotted code sums to the
+    # published 15,345. Both literal codes are kept verbatim, never merged.
     bare = con.execute(
-        "SELECT count(*), sum(CAST(TOTAL_WORKERS_CERTIFIED AS BIGINT)) FROM m "
-        "WHERE SOC_CODE = ?", [BASELINE["forestry_bare_code"]]).fetchone()
+        "SELECT count(*), sum(total_workers_certified) FROM db.applications "
+        "WHERE soc_code = ?", [BASELINE["forestry_bare_code"]]).fetchone()
     dotted = con.execute(
-        "SELECT sum(CAST(TOTAL_WORKERS_CERTIFIED AS BIGINT)) FROM m "
-        "WHERE SOC_CODE = ?", [BASELINE["forestry_dotted_code"]]).fetchone()[0]
+        "SELECT sum(total_workers_certified) FROM db.applications "
+        "WHERE soc_code = ?", [BASELINE["forestry_dotted_code"]]).fetchone()[0]
     checks["forestry_sentinel"] = {
         "bare_code": BASELINE["forestry_bare_code"], "bare_applications": bare[0],
         "bare_certified_positions": bare[1],
@@ -330,82 +473,102 @@ def reconcile(con, report: dict) -> None:
             or dotted != BASELINE["forestry_dotted_certified"]):
         raise BuildError(f"GATE C failed - forestry sentinel: {checks['forestry_sentinel']}")
 
-    # Duplicate-row measurement (kept, never deleted). This edition has none, but
-    # equal rows would be preserved: the tables carry no uniqueness constraints.
-    for view, name in (("a", "appendix_a_worksites"), ("c", "appendix_c_recruiters")):
-        total = con.execute(f"SELECT count(*) FROM {view}").fetchone()[0]
-        distinct = con.execute(f"SELECT count(*) FROM (SELECT DISTINCT * FROM {view})").fetchone()[0]
-        checks[f"{name}_full_row_duplicates"] = total - distinct
-    checks["excluded_fields_note"] = (
-        "RC2's excluded-field list is unrecoverable; all 125 published disclosure "
-        "columns are kept. This is a documented divergence from the lost build.")
+    # Appendix grain: zero orphan case numbers; 6,844 cases without appendix
+    # rows; the raw left join (150,554 rows) repeats case positions and is a
+    # trap, never a position total.
+    orphans = con.execute(
+        "SELECT count(*) FROM db.appendix_a_worksites w "
+        "WHERE NOT EXISTS (SELECT 1 FROM db.applications a "
+        "WHERE a.case_number = w.case_number)").fetchone()[0]
+    no_appendix = con.execute(
+        "SELECT count(*) FROM db.applications a "
+        "WHERE NOT EXISTS (SELECT 1 FROM db.appendix_a_worksites w "
+        "WHERE w.case_number = a.case_number)").fetchone()[0]
+    left_join = con.execute(
+        "SELECT count(*) FROM db.applications a "
+        "LEFT JOIN db.appendix_a_worksites w USING (case_number)").fetchone()[0]
+    checks["appendix_grain"] = {
+        "appearances": counts["appendix_a_worksites"],
+        "orphan_case_numbers": orphans,
+        "cases_without_appendix_rows": no_appendix,
+        "raw_left_join_rows": left_join,
+        "join_trap_note": ("A raw applications LEFT JOIN appendix_a_worksites has 150,554 "
+                           "rows and repeats each case's position counts per worksite row; "
+                           "never use its sums as position totals."),
+    }
+    if orphans != BASELINE["appendix_orphan_case_numbers"]:
+        raise BuildError(f"GATE B: {orphans} orphan appendix case numbers")
+    if no_appendix != BASELINE["cases_without_appendix_rows"]:
+        raise BuildError(f"GATE B: cases without appendix rows {no_appendix}")
+    if left_join != BASELINE["raw_left_join_rows"]:
+        raise BuildError(f"GATE B: raw left join rows {left_join}")
+
+    # Provenance integrity: source_row is the contiguous sheet-row sequence.
+    for t in ("applications", "appendix_a_worksites"):
+        lo, hi, nsr = con.execute(
+            f"SELECT min(source_row), max(source_row), count(DISTINCT source_row) "
+            f"FROM db.{t}").fetchone()
+        checks.setdefault("provenance", {})[t] = {"source_row_min": lo, "source_row_max": hi,
+                                                  "distinct_source_rows": nsr}
+        if lo != 2 or nsr != counts[t] or hi != counts[t] + 1:
+            raise BuildError(f"GATE B: {t} source_row sequence broken ({lo}..{hi}, {nsr})")
     report["reconciliation"] = checks
 
 
-TABLE_DESCRIPTIONS = {
-    "applications": "One row per H-2B application (ETA-9142B) in the FY2026 Q4 disclosure file: status, dates, employer, job, wage, worksite, representation and attachment-flag columns; positions requested/certified are declared on the application and NULL where no determination issued a count (withdrawn/denied/rejected)",
-    "appendix_a_worksites": "Appendix A: one row per additional worksite/crew entry (place of employment, dates of need, wage range, per-worksite TOTAL_WORKERS = appearances of the application's positions, not additional people)",
-    "appendix_c_recruiters": "Appendix C: one row per foreign labor recruiter/agent disclosed per application",
-    "appendix_d_employer_clients": "Appendix D: one row per employer-client disclosed by job contractors per application",
-    "sources": "Provenance: the four parsed FY2026 Q4 workbooks plus five companion controls (record layouts, Selected Statistics) with URL, SHA-256, bytes, Last-Modified and retrieval date",
+# The exact allowed catalog of the output file (GATE E and tools/allowlist_audit.py).
+ALLOWED_TABLES = {
+    "applications": [c.lower() for c in RETAINED_APPLICATIONS] + PROVENANCE_COLS,
+    "appendix_a_worksites": [c.lower() for c in RETAINED_APPENDIX_A] + PROVENANCE_COLS,
+    "sources": ["file_name", "role", "db_table", "url", "sha256", "bytes",
+                "last_modified", "retrieved", "edition", "field_scope"],
+    "_metadata": ["table_name", "description", "row_count", "column_count",
+                  "source_url", "license", "built_at"],
+    "_columns": ["table_name", "column_name", "data_type", "source_file",
+                 "example_value", "join_hint", "null_pct"],
 }
 
 
-def build_db(con, report: dict) -> dict:
+def gate_allowlist(con, report: dict) -> None:
+    """GATE E: the output catalog contains EXACTLY the allowed tables/columns -
+    no views, no extra schemas, nothing outside the permitted projection."""
+    rows = con.execute(
+        "SELECT table_name, table_type FROM information_schema.tables "
+        "WHERE table_catalog = 'db' ORDER BY table_name").fetchall()
+    tables = {r[0] for r in rows}
+    if tables != set(ALLOWED_TABLES):
+        raise BuildError(f"GATE E: table set {sorted(tables)} != allowed {sorted(ALLOWED_TABLES)}")
+    bad_types = [r for r in rows if r[1] != "BASE TABLE"]
+    if bad_types:
+        raise BuildError(f"GATE E: non-base-table objects present: {bad_types}")
+    for t, allowed in ALLOWED_TABLES.items():
+        cols = [r[0] for r in con.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_catalog = 'db' AND table_name = ? "
+            "ORDER BY ordinal_position", [t]).fetchall()]
+        if cols != allowed:
+            raise BuildError(f"GATE E: {t} columns {cols} != allowed {allowed}")
+    report["allowlist"] = {t: len(c) for t, c in ALLOWED_TABLES.items()}
+
+
+TABLE_DESCRIPTIONS = {
+    "applications": ("One row per H-2B application (ETA-9142B) in the FY2026 Q4 disclosure "
+                     "file: the 21 retained source fields (case, status, dates, SOC, worker "
+                     "counts, states, NAICS, wage range) plus row provenance; positions "
+                     "requested/certified are declared on the application and NULL where no "
+                     "determination issued a count (withdrawn/denied/rejected)"),
+    "appendix_a_worksites": ("Appendix A: one row per additional worksite/crew entry - the 9 "
+                             "retained source fields (case, state, crew, per-worksite "
+                             "TOTAL_WORKERS = appearances of the application's positions, dates "
+                             "of need, wage range) plus row provenance"),
+    "sources": ("Provenance: the two parsed FY2026 Q4 workbooks plus three companion controls "
+                "(record layouts, Selected Statistics) with URL, SHA-256, bytes, Last-Modified, "
+                "retrieval date and the retained/excluded field scope (field names only)"),
+}
+
+
+def finalize_metadata(con) -> dict:
     from datapond_build.metadata import (build_columns_table, ensure_metadata,
                                          export_dictionary, user_tables)
-
-    def cast_expr(col: str, kind: str) -> str:
-        q = f'"{col}"'
-        if kind == "date":
-            return f'CAST({EPOCH} + INTERVAL (CAST({q} AS INTEGER)) DAY AS DATE) AS "{col.lower()}"'
-        if kind == "ts":
-            return (f"CAST(TIMESTAMP '1899-12-30 00:00:00' + INTERVAL "
-                    f"(CAST(round(CAST({q} AS DOUBLE) * 86400) AS BIGINT)) SECOND AS TIMESTAMP) "
-                    f'AS "{col.lower()}"')
-        if kind == "bigint":
-            return f'CAST({q} AS BIGINT) AS "{col.lower()}"'
-        if kind == "double":
-            return f'CAST({q} AS DOUBLE) AS "{col.lower()}"'
-        return f'{q} AS "{col.lower()}"'
-
-    def kinds(view: str) -> dict:
-        if view == "m":
-            k = {c: "date" for c in APPLICATIONS_DATE_COLS}
-            k.update({c: "ts" for c in APPLICATIONS_TS_COLS})
-            k.update({c: "bigint" for c in APPLICATIONS_BIGINT_COLS})
-            k.update({c: "double" for c in APPLICATIONS_DOUBLE_COLS})
-            return k
-        if view == "a":
-            k = {c: "date" for c in APPENDIX_A_DATE_COLS}
-            k.update({c: "bigint" for c in APPENDIX_A_BIGINT_COLS})
-            k.update({c: "double" for c in APPENDIX_A_DOUBLE_COLS})
-            return k
-        return {}
-
-    for view, tname in (("m", "applications"), ("a", "appendix_a_worksites"),
-                        ("c", "appendix_c_recruiters"), ("d", "appendix_d_employer_clients")):
-        cols = [r[0] for r in con.execute(f"DESCRIBE {view}").fetchall()]
-        km = kinds(view)
-        select = ", ".join(cast_expr(c, km.get(c, "varchar")) for c in cols)
-        con.execute(f"CREATE TABLE db.{tname} AS SELECT {select} FROM {view}")
-
-    con.execute("""
-        CREATE TABLE db.sources (
-            file_name VARCHAR PRIMARY KEY,
-            role VARCHAR NOT NULL,
-            db_table VARCHAR,
-            url VARCHAR NOT NULL,
-            sha256 VARCHAR NOT NULL,
-            bytes BIGINT NOT NULL,
-            last_modified VARCHAR,
-            retrieved DATE NOT NULL,
-            edition VARCHAR NOT NULL
-        )""")
-    for name, role, table, url, sha, size, lm in SOURCES:
-        con.execute("INSERT INTO db.sources VALUES (?,?,?,?,?,?,?,?,?)",
-                    [name, role, table, url, sha, size, lm, RETRIEVED, EDITION])
-
     con.execute("USE db")
     tbls = user_tables(con)
     ensure_metadata(con, descriptions=TABLE_DESCRIPTIONS, tables=tbls,
@@ -415,10 +578,12 @@ def build_db(con, report: dict) -> dict:
     build_columns_table(con, join_hints={"case_number": "applications.case_number"},
                         tables=tbls, quiet=True)
     export_dictionary(con, Path(__file__).resolve().parent / "DICTIONARY.md",
-                      title="DOL H-2B Disclosure Database (FY2026 Q4) Data Dictionary",
+                      title="DOL H-2B Disclosure Database (FY2026 Q4, scoped) Data Dictionary",
+                      intro=["The scoped release projection: 21 retained application fields and "
+                             "9 retained Appendix A fields (plus row provenance on both), from "
+                             "the official DOL OFLC FY2026 Q4 H-2B disclosure workbooks."],
                       tables=tbls, style="registry")
-    counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tbls}
-    return counts
+    return {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tbls}
 
 
 def download_all(data_dir: Path) -> None:
@@ -430,6 +595,12 @@ def download_all(data_dir: Path) -> None:
         r = requests.get(url, timeout=600)
         r.raise_for_status()
         (data_dir / name).write_bytes(r.content)
+        actual_sha, actual_size = sha256_file(data_dir / name)
+        if actual_sha != sha or actual_size != size:
+            raise BuildError(
+                f"{name}: downloaded bytes do not match the pinned release "
+                f"(expected {sha}/{size}, got {actual_sha}/{actual_size}). The DOL "
+                f"endpoint is mutable - STOP and record the mismatch; do not build.")
 
 
 def main(argv=None) -> int:
@@ -440,9 +611,25 @@ def main(argv=None) -> int:
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--out", type=Path, default=Path("data/h2b.duckdb"))
     ap.add_argument("--validation-out", type=Path, default=None)
+    ap.add_argument("--build-receipt-out", type=Path, default=None,
+                    help="where to write the construction receipt (git commit, command, "
+                         "environment, built_at) consumed by tools/publish_scoped.py")
+    ap.add_argument("--temp-dir", type=Path, default=None)
     a = ap.parse_args(argv)
 
-    report: dict = {"edition": EDITION, "source_page": SOURCE_PAGE, "retrieved": RETRIEVED}
+    report: dict = {"edition": EDITION_LONG, "source_page": SOURCE_PAGE,
+                    "retrieved": RETRIEVED, "scope": {
+                        "retained_applications": RETAINED_APPLICATIONS,
+                        "retained_appendix_a": RETAINED_APPENDIX_A,
+                        "provenance_columns": PROVENANCE_COLS,
+                        "excluded_appendix_a": EXCLUDED_APPENDIX_A,
+                        "excluded_application_categories": EXCLUDED_APPLICATION_CATEGORIES,
+                        "appendices_c_d": "out of scope entirely",
+                        "build_path_note": (
+                            "Built fresh from the pinned source workbooks through "
+                            "retained-column projection views; NOT derived from any "
+                            "previously published database file."),
+                    }}
     try:
         if a.download:
             download_all(a.data_dir)
@@ -453,24 +640,30 @@ def main(argv=None) -> int:
             a.out.unlink()
         con = duckdb.connect()
         con.execute("SET memory_limit='2GB'")
-        con.execute("SET threads=2")
+        con.execute("SET threads=1")  # deterministic scan order for source_row
+        if a.temp_dir:
+            a.temp_dir.mkdir(parents=True, exist_ok=True)
+            con.execute(f"SET temp_directory='{a.temp_dir}'")
         con.execute(f"ATTACH '{a.out}' AS db")
-        d = str(a.data_dir)
-        con.execute(f"CREATE TEMP TABLE m AS SELECT * FROM read_xlsx('{d}/H-2B_Disclosure_Data_FY2026_Q4.xlsx', all_varchar=true)")
-        con.execute(f"CREATE TEMP TABLE a AS SELECT * FROM read_xlsx('{d}/H-2B_Appendix_A_FY2026_Q4.xlsx', all_varchar=true)")
-        con.execute(f"CREATE TEMP TABLE c AS SELECT * FROM read_xlsx('{d}/H-2B_Appendix_C_FY2026_Q4.xlsx', all_varchar=true)")
-        con.execute(f"CREATE TEMP TABLE d AS SELECT * FROM read_xlsx('{d}/H-2B_Appendix_D_FY2026_Q4.xlsx', all_varchar=true)")
 
-        ncols = len(con.execute("DESCRIBE m").fetchall())
-        if ncols != 125:
-            raise BuildError(f"applications: expected 125 columns, found {ncols}")
+        make_projection_views(con, a.data_dir, report)
+        build_tables(con)
         gate_dates(con, a.data_dir, report)
         reconcile(con, report)
-        report["table_counts"] = build_db(con, report)
+        report["table_counts"] = finalize_metadata(con)
+        gate_allowlist(con, report)
         con.execute("CHECKPOINT db")
         con.close()
         report["output"] = str(a.out)
         report["status"] = "ok"
+        if a.build_receipt_out:
+            # Construction receipt (datapond-build >= 0.1.6): the provenance of
+            # THIS build, captured at build time; publication never invents it.
+            from datapond_build.publish import detect_build_provenance
+            a.build_receipt_out.parent.mkdir(parents=True, exist_ok=True)
+            a.build_receipt_out.write_text(
+                json.dumps(detect_build_provenance(), indent=2) + "\n")
+            report["build_receipt"] = str(a.build_receipt_out)
         rc = 0
     except BuildError as e:
         report["status"] = "failed"
