@@ -2,6 +2,57 @@
   "edition": "H-2B disclosure data, FY2026 Q4 (full fiscal year 2026; files posted 2026-11-12)",
   "source_page": "https://www.dol.gov/agencies/eta/foreign-labor/performance",
   "retrieved": "2026-12-20",
+  "scope": {
+    "retained_applications": [
+      "CASE_NUMBER",
+      "CASE_STATUS",
+      "RECEIVED_DATE",
+      "DECISION_DATE",
+      "CAP_SUBJECT_WORKERS",
+      "CAP_EXEMPT_WORKERS",
+      "SOC_CODE",
+      "SOC_TITLE",
+      "TOTAL_WORKERS_REQUESTED",
+      "TOTAL_WORKERS_CERTIFIED",
+      "REQUESTED_BEGIN_DATE",
+      "REQUESTED_END_DATE",
+      "EMPLOYMENT_BEGIN_DATE",
+      "EMPLOYMENT_END_DATE",
+      "NATURE_OF_TEMPORARY_NEED",
+      "EMPLOYER_STATE",
+      "NAICS_CODE",
+      "WORKSITE_STATE",
+      "BASIC_WAGE_RATE_FROM",
+      "BASIC_WAGE_RATE_TO",
+      "PER"
+    ],
+    "retained_appendix_a": [
+      "CASE_NUMBER",
+      "WORKSITE_STATE",
+      "CREW_ID",
+      "TOTAL_WORKERS",
+      "BEGIN_DATE",
+      "END_DATE",
+      "BASIC_WAGE_RATE_FROM",
+      "BASIC_WAGE_RATE_TO",
+      "PER"
+    ],
+    "provenance_columns": [
+      "edition",
+      "program",
+      "source_file",
+      "source_row"
+    ],
+    "excluded_appendix_a": [
+      "WORKSITE_CITY",
+      "WORKSITE_COUNTY",
+      "MSA_NAME_OES_AREA_TITLE",
+      "ADDITIONAL_EMPLOYMENT_INFORMATION"
+    ],
+    "excluded_application_categories": "employer/person names, FEINs, contacts, detailed addresses/postal fields, recruiter fields, employer-entered job titles, open text",
+    "appendices_c_d": "out of scope entirely",
+    "build_path_note": "Built fresh from the pinned source workbooks through retained-column projection views; NOT derived from any previously published database file."
+  },
   "sources": {
     "H-2B_Disclosure_Data_FY2026_Q4.xlsx": {
       "present": true,
@@ -25,28 +76,6 @@
         "H-2B_Appendix_A_FY2026_Q4"
       ]
     },
-    "H-2B_Appendix_C_FY2026_Q4.xlsx": {
-      "present": true,
-      "expected_sha256": "303495aca20859e78fd66be0d8282b9057dfef7c4ad8ae63184ea3845e6be539",
-      "actual_sha256": "303495aca20859e78fd66be0d8282b9057dfef7c4ad8ae63184ea3845e6be539",
-      "expected_bytes": 7883293,
-      "actual_bytes": 7883293,
-      "match": true,
-      "sheets": [
-        "H-2B_Appendix_C_FY2026_Q4"
-      ]
-    },
-    "H-2B_Appendix_D_FY2026_Q4.xlsx": {
-      "present": true,
-      "expected_sha256": "bdfce5eecf88f1df350875543355ef9368d15418f432994df371e2d17a1d4bb2",
-      "actual_sha256": "bdfce5eecf88f1df350875543355ef9368d15418f432994df371e2d17a1d4bb2",
-      "expected_bytes": 30356,
-      "actual_bytes": 30356,
-      "match": true,
-      "sheets": [
-        "H-2B_Appendix_D_FY2026_Q4"
-      ]
-    },
     "H-2B_Record_Layout_FY2026_Q4.pdf": {
       "present": true,
       "expected_sha256": "55ae8e966efe18cbed5aaa798f4c77c5bdd15cd9e2beb55f738323fb1c4c5176",
@@ -63,22 +92,6 @@
       "actual_bytes": 177084,
       "match": true
     },
-    "H-2B_Appendix_C_Record_Layout_FY2026_Q4.pdf": {
-      "present": true,
-      "expected_sha256": "f8f66aec89755e46af8e1f45947f8123a67eb4d457b2a7e437454922ed442726",
-      "actual_sha256": "f8f66aec89755e46af8e1f45947f8123a67eb4d457b2a7e437454922ed442726",
-      "expected_bytes": 177111,
-      "actual_bytes": 177111,
-      "match": true
-    },
-    "H-2B_Appendix_D_Record_Layout_FY2026_Q4.pdf": {
-      "present": true,
-      "expected_sha256": "ac14d0880131b31dd98e517ffde80c9bc8337116601c142c6aa13f708cbd048a",
-      "actual_sha256": "ac14d0880131b31dd98e517ffde80c9bc8337116601c142c6aa13f708cbd048a",
-      "expected_bytes": 187295,
-      "actual_bytes": 187295,
-      "match": true
-    },
     "H-2B_Selected_Statistics_FY2026_Q4.pdf": {
       "present": true,
       "expected_sha256": "cd527df129e20acdcb57da5b62615f3ee70b613cc20f515b657238caa0a4e229",
@@ -88,60 +101,91 @@
       "match": true
     }
   },
+  "projection": {
+    "H-2B_Disclosure_Data_FY2026_Q4.xlsx": {
+      "source_columns": 125,
+      "retained": 21,
+      "retained_positions": {
+        "CASE_NUMBER": 0,
+        "CASE_STATUS": 1,
+        "RECEIVED_DATE": 2,
+        "DECISION_DATE": 3,
+        "CAP_SUBJECT_WORKERS": 4,
+        "CAP_EXEMPT_WORKERS": 5,
+        "SOC_CODE": 7,
+        "SOC_TITLE": 8,
+        "TOTAL_WORKERS_REQUESTED": 9,
+        "TOTAL_WORKERS_CERTIFIED": 10,
+        "REQUESTED_BEGIN_DATE": 11,
+        "REQUESTED_END_DATE": 12,
+        "EMPLOYMENT_BEGIN_DATE": 13,
+        "EMPLOYMENT_END_DATE": 14,
+        "NATURE_OF_TEMPORARY_NEED": 15,
+        "EMPLOYER_STATE": 21,
+        "NAICS_CODE": 28,
+        "WORKSITE_STATE": 85,
+        "BASIC_WAGE_RATE_FROM": 89,
+        "BASIC_WAGE_RATE_TO": 90,
+        "PER": 91
+      }
+    },
+    "H-2B_Appendix_A_FY2026_Q4.xlsx": {
+      "source_columns": 13,
+      "retained": 9,
+      "retained_positions": {
+        "CASE_NUMBER": 0,
+        "WORKSITE_STATE": 2,
+        "CREW_ID": 6,
+        "TOTAL_WORKERS": 7,
+        "BEGIN_DATE": 8,
+        "END_DATE": 9,
+        "BASIC_WAGE_RATE_FROM": 10,
+        "BASIC_WAGE_RATE_TO": 11,
+        "PER": 12
+      }
+    },
+    "note": "Workbooks are read only through retained-column projection views; no excluded column is ever materialized in any table."
+  },
   "date_gate": {
     "H-2B_Disclosure_Data_FY2026_Q4.xlsx!C2": {
+      "column": "RECEIVED_DATE",
       "raw_serial": "46268",
       "converted": "2026-09-03",
-      "db_first_row": "2026-09-03",
+      "db_source_row_2": "2026-09-03",
       "match": true
     },
     "H-2B_Disclosure_Data_FY2026_Q4.xlsx!D2": {
+      "column": "DECISION_DATE",
       "raw_serial": "46295",
       "converted": "2026-09-30",
-      "db_first_row": "2026-09-30",
+      "db_source_row_2": "2026-09-30",
       "match": true
     },
     "H-2B_Appendix_A_FY2026_Q4.xlsx!I2": {
+      "column": "BEGIN_DATE",
       "raw_serial": "45930",
       "converted": "2025-09-30",
-      "db_first_row": "2025-09-30",
+      "db_source_row_2": "2025-09-30",
       "match": true
     },
     "H-2B_Appendix_A_FY2026_Q4.xlsx!J2": {
+      "column": "END_DATE",
       "raw_serial": "46109",
       "converted": "2026-03-28",
-      "db_first_row": "2026-03-28",
+      "db_source_row_2": "2026-03-28",
       "match": true
     }
   },
   "reconciliation": {
-    "rc2_targets": {
-      "applications": 20741,
-      "appendix_rows": 143710
-    },
-    "baseline": {},
     "row_counts": {
       "applications": 20741,
-      "appendix_a_worksites": 143710,
-      "appendix_c_recruiters": 178394,
-      "appendix_d_employer_clients": 69
+      "appendix_a_worksites": 143710
     },
-    "rc2_reconciliation": {
-      "applications": {
-        "rc2": 20741,
-        "this_build": 20741,
-        "agrees": true
-      },
-      "appendix_rows": {
-        "rc2": 143710,
-        "this_build": 143710,
-        "agrees": true
-      }
-    },
+    "distinct_case_numbers": 20741,
     "status_counts": {
-      "Determination Issued - Rejected": 74,
       "Determination Issued - Certification": 14035,
       "Determination Issued - Denied": 1232,
+      "Determination Issued - Rejected": 74,
       "Withdrawn": 3749,
       "Determination Issued - Partial Certification": 287,
       "Determination Issued - Certification (Returned)": 1343,
@@ -149,6 +193,13 @@
     },
     "positions_requested": 355550,
     "positions_certified": 266330,
+    "missing_certified": 5055,
+    "decision_quarters": {
+      "Q4": 3648,
+      "Q3": 6745,
+      "Q2": 8541,
+      "Q1": 1807
+    },
     "forestry_sentinel": {
       "bare_code": "45-4011",
       "bare_applications": 1,
@@ -158,17 +209,39 @@
       "published_summary_value": 15345,
       "note": "The published Selected Statistics credit 15,345 forestry positions (dotted SOC only); the 35 bare-code positions are retained verbatim, not merged into the summary total."
     },
-    "appendix_a_worksites_full_row_duplicates": 0,
-    "appendix_c_recruiters_full_row_duplicates": 0,
-    "excluded_fields_note": "RC2's excluded-field list is unrecoverable; all 125 published disclosure columns are kept. This is a documented divergence from the lost build."
+    "appendix_grain": {
+      "appearances": 143710,
+      "orphan_case_numbers": 0,
+      "cases_without_appendix_rows": 6844,
+      "raw_left_join_rows": 150554,
+      "join_trap_note": "A raw applications LEFT JOIN appendix_a_worksites has 150,554 rows and repeats each case's position counts per worksite row; never use its sums as position totals."
+    },
+    "provenance": {
+      "applications": {
+        "source_row_min": 2,
+        "source_row_max": 20742,
+        "distinct_source_rows": 20741
+      },
+      "appendix_a_worksites": {
+        "source_row_min": 2,
+        "source_row_max": 143711,
+        "distinct_source_rows": 143710
+      }
+    }
   },
   "table_counts": {
     "appendix_a_worksites": 143710,
-    "appendix_c_recruiters": 178394,
-    "appendix_d_employer_clients": 69,
     "applications": 20741,
-    "sources": 9
+    "sources": 5
+  },
+  "allowlist": {
+    "applications": 25,
+    "appendix_a_worksites": 13,
+    "sources": 10,
+    "_metadata": 7,
+    "_columns": 7
   },
   "output": "data/h2b.duckdb",
-  "status": "ok"
+  "status": "ok",
+  "build_receipt": "evidence/build-receipt.json"
 }

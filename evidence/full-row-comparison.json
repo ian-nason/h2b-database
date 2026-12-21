@@ -1,159 +1,300 @@
 {
   "applications": {
     "table": "applications",
-    "mode": "keyed",
     "rows_compared": 20741,
-    "xlsx_rows_missing_in_db": 0,
-    "db_rows_unmatched": 0,
-    "row_mismatches": 0,
+    "retained_cells_compared": 435561,
     "cell_mismatches": 0,
-    "mismatching_columns": {},
-    "examples": [],
-    "explained_typed_cell_artifacts": [
-      {
-        "key": "H-400-26167-022074",
-        "col": "ADDITIONAL_WAGE_CONDITIONS",
-        "xlsx": "('d', '2026-06-15')",
-        "db": "('n', 46188.0)",
-        "reason": "xlsx date-typed cell vs db raw serial"
-      },
-      {
-        "key": "H-400-26026-589327",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26086-736690",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26086-736689",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26076-709585",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26076-709875",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26076-709768",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26076-709113",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26076-710032",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-26001-525830",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445533",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445592",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445481",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445800",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445821",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-446044",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445561",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445728",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      },
-      {
-        "key": "H-400-25335-445984",
-        "col": "EMPLOYER_POC_LAST_NAME",
-        "xlsx": "('s', 'True')",
-        "db": "('n', 1.0)",
-        "reason": "xlsx boolean vs db '1'/'0'"
-      }
-    ],
-    "explained_typed_cell_count": 19
+    "mismatch_examples": [],
+    "unexpected_typed_cells": [],
+    "provenance_verified_rows": 20741
   },
   "appendix_a_worksites": {
     "table": "appendix_a_worksites",
-    "mode": "multiset",
     "rows_compared": 143710,
-    "rows_only_in_xlsx": 0,
-    "rows_only_in_db": 0,
-    "examples_only_in_xlsx": [],
-    "examples_only_in_db": []
+    "retained_cells_compared": 1293390,
+    "cell_mismatches": 0,
+    "mismatch_examples": [],
+    "unexpected_typed_cells": [],
+    "provenance_verified_rows": 143710
   },
+  "excluded_value_scan": {
+    "samples": 38,
+    "files_scanned": [
+      "data/h2b.duckdb",
+      "DICTIONARY.md",
+      "README.md"
+    ],
+    "leaks_found": 0,
+    "results": [
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "JOB_TITLE",
+        "sha256_prefix": "aaa055bde98ec4fd",
+        "value_bytes": 18,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_NAME",
+        "sha256_prefix": "9fd75c3f54df836e",
+        "value_bytes": 34,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "TRADE_NAME_DBA",
+        "sha256_prefix": "96ae2b463a42b8f2",
+        "value_bytes": 18,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_ADDRESS1",
+        "sha256_prefix": "74e3accdf167fad0",
+        "value_bytes": 15,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_ADDRESS2",
+        "sha256_prefix": "09ee1134131da9d1",
+        "value_bytes": 12,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_CITY",
+        "sha256_prefix": "8a32471014097e00",
+        "value_bytes": 12,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_LAST_NAME",
+        "sha256_prefix": "37ae1712dbe056d0",
+        "value_bytes": 14,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_FIRST_NAME",
+        "sha256_prefix": "96dfd2080e46ddef",
+        "value_bytes": 12,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_MIDDLE_NAME",
+        "sha256_prefix": "095664b0ea023420",
+        "value_bytes": 16,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_JOB_TITLE",
+        "sha256_prefix": "9bfabac74a423e14",
+        "value_bytes": 19,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_ADDRESS1",
+        "sha256_prefix": "74e3accdf167fad0",
+        "value_bytes": 15,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_ADDRESS2",
+        "sha256_prefix": "53dd7fe6e5930472",
+        "value_bytes": 40,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_CITY",
+        "sha256_prefix": "8a32471014097e00",
+        "value_bytes": 12,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMPLOYER_POC_EMAIL",
+        "sha256_prefix": "c9bd999217950090",
+        "value_bytes": 29,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_LAST_NAME",
+        "sha256_prefix": "9dfd9df218433424",
+        "value_bytes": 20,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_FIRST_NAME",
+        "sha256_prefix": "9a2eb270edfb79bc",
+        "value_bytes": 12,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_ADDRESS1",
+        "sha256_prefix": "ae11cad9870a8689",
+        "value_bytes": 19,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_ADDRESS2",
+        "sha256_prefix": "e7be27d7555d52d6",
+        "value_bytes": 48,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_CITY",
+        "sha256_prefix": "5de57424be4c7e99",
+        "value_bytes": 13,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_PROVINCE",
+        "sha256_prefix": "884cd11eb8adf232",
+        "value_bytes": 14,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ATTORNEY_AGENT_EMAIL_ADDRESS",
+        "sha256_prefix": "7be6a307efa5b5c9",
+        "value_bytes": 21,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "LAWFIRM_NAME_BUSINESS_NAME",
+        "sha256_prefix": "11bab3bf7905915a",
+        "value_bytes": 30,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "NAME_OF_HIGHEST_STATE_COURT",
+        "sha256_prefix": "08ba68fb26048a6d",
+        "value_bytes": 13,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "WORKSITE_ADDRESS1",
+        "sha256_prefix": "c2d525c33da8e737",
+        "value_bytes": 35,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "WORKSITE_ADDRESS2",
+        "sha256_prefix": "2b524166d23db5ea",
+        "value_bytes": 17,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "WORKSITE_CITY",
+        "sha256_prefix": "8a32471014097e00",
+        "value_bytes": 12,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "WORKSITE_COUNTY",
+        "sha256_prefix": "22184bb0852f3dd5",
+        "value_bytes": 15,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "MSA_NAME_OES_AREA_TITLE",
+        "sha256_prefix": "408654b807c6efcb",
+        "value_bytes": 38,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "ADDITIONAL_WAGE_CONDITIONS",
+        "sha256_prefix": "d2b1cad68c17b053",
+        "value_bytes": 47,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "EMAIL_TO_APPLY",
+        "sha256_prefix": "c9bd999217950090",
+        "value_bytes": 29,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "PREPARER_LAST_NAME",
+        "sha256_prefix": "bf98d8b35ec42eaf",
+        "value_bytes": 13,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "PREPARER_FIRST_NAME",
+        "sha256_prefix": "5ccc9a657fa0ddeb",
+        "value_bytes": 14,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "PREPARER_BUSINESS_NAME",
+        "sha256_prefix": "d1dfcfd853c97516",
+        "value_bytes": 18,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Disclosure_Data_FY2026_Q4.xlsx",
+        "column": "PREPARER_EMAIL",
+        "sha256_prefix": "a7928af47a323b16",
+        "value_bytes": 25,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Appendix_A_FY2026_Q4.xlsx",
+        "column": "WORKSITE_CITY",
+        "sha256_prefix": "e9c1cb4030fa05fd",
+        "value_bytes": 25,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Appendix_A_FY2026_Q4.xlsx",
+        "column": "WORKSITE_COUNTY",
+        "sha256_prefix": "cd1d4f89a006d39f",
+        "value_bytes": 15,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Appendix_A_FY2026_Q4.xlsx",
+        "column": "MSA_NAME_OES_AREA_TITLE",
+        "sha256_prefix": "23135c30af751943",
+        "value_bytes": 41,
+        "found_in": []
+      },
+      {
+        "workbook": "H-2B_Appendix_A_FY2026_Q4.xlsx",
+        "column": "ADDITIONAL_EMPLOYMENT_INFORMATION",
+        "sha256_prefix": "edb0f43ef93a0689",
+        "value_bytes": 36,
+        "found_in": []
+      }
+    ],
+    "note": "Supplementary check: values sampled from excluded workbook columns, never printed (SHA-256 prefixes only). The primary no-leak guarantee is the projection-view build path plus the catalog allowlist."
+  },
+  "total_retained_cells_compared": 1728951,
   "status": "ok"
 }

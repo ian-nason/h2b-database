@@ -1,0 +1,95 @@
+{
+  "db": "data/h2b.duckdb",
+  "catalog": "h2b",
+  "tables": [
+    "_columns",
+    "_metadata",
+    "appendix_a_worksites",
+    "applications",
+    "sources"
+  ],
+  "columns": {
+    "applications": [
+      "case_number",
+      "case_status",
+      "received_date",
+      "decision_date",
+      "cap_subject_workers",
+      "cap_exempt_workers",
+      "soc_code",
+      "soc_title",
+      "total_workers_requested",
+      "total_workers_certified",
+      "requested_begin_date",
+      "requested_end_date",
+      "employment_begin_date",
+      "employment_end_date",
+      "nature_of_temporary_need",
+      "employer_state",
+      "naics_code",
+      "worksite_state",
+      "basic_wage_rate_from",
+      "basic_wage_rate_to",
+      "per",
+      "edition",
+      "program",
+      "source_file",
+      "source_row"
+    ],
+    "appendix_a_worksites": [
+      "case_number",
+      "worksite_state",
+      "crew_id",
+      "total_workers",
+      "begin_date",
+      "end_date",
+      "basic_wage_rate_from",
+      "basic_wage_rate_to",
+      "per",
+      "edition",
+      "program",
+      "source_file",
+      "source_row"
+    ],
+    "sources": [
+      "file_name",
+      "role",
+      "db_table",
+      "url",
+      "sha256",
+      "bytes",
+      "last_modified",
+      "retrieved",
+      "edition",
+      "field_scope"
+    ],
+    "_metadata": [
+      "table_name",
+      "description",
+      "row_count",
+      "column_count",
+      "source_url",
+      "license",
+      "built_at"
+    ],
+    "_columns": [
+      "table_name",
+      "column_name",
+      "data_type",
+      "source_file",
+      "example_value",
+      "join_hint",
+      "null_pct"
+    ]
+  },
+  "sources_rows": 5,
+  "row_counts": {
+    "_columns": 48,
+    "_metadata": 3,
+    "appendix_a_worksites": 143710,
+    "applications": 20741,
+    "sources": 5
+  },
+  "problems": [],
+  "status": "ok"
+}

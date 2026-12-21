@@ -1,11 +1,27 @@
-== anonymous 206 range check (no auth headers)
+== range request at pinned revision ==
 HTTP/2 302 
-x-repo-commit: 75dffcbf6623ee79fb370fd3cf67a01fcff88933
-HTTP/2 206 
-content-range: bytes 0-99/23080960
-== direct ATTACH query at pinned revision
-100% ▕██████████████████████████████████████▏ (00:00:02.70 elapsed)     
-[(20741, 266330)]
-[('45-4011', 35)]
-(143710,)
-tables: ['_columns', '_metadata', 'appendix_a_worksites', 'appendix_c_recruiters', 'appendix_d_employer_clients', 'applications', 'sources']
+access-control-expose-headers: X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy
+x-repo-commit: 0527ea4181d051b9d5368ba4ec3385c0d158da71
+final GET 206, 100 bytes
+== card front matter at pinned revision ==
+---
+license: other
+license_name: us-government-public-domain
+license_link: https://www.usa.gov/government-works
+== prior broad revision (75dffcbf...) still resolves ==
+206
+== anonymous remote ATTACH checks at pinned revision ==
+applications rows: 20741 (expected 20741) -> OK
+appendix rows: 143710 (expected 143710) -> OK
+requested: 355550 (expected 355550) -> OK
+certified: 266330 (expected 266330) -> OK
+bare 45-4011: 35 (expected 35) -> OK
+dotted 45-4011.00: 15345 (expected 15345) -> OK
+missing certified: 5055 (expected 5055) -> OK
+applications cols: 25 (expected 25) -> OK
+appendix cols: 13 (expected 13) -> OK
+catalog tables: 5 (expected 5) -> OK
+substantive tables in _metadata: 3 (expected 3) -> OK
+cases without appendix: 6844 (expected 6844) -> OK
+tables: ['_columns', '_metadata', 'appendix_a_worksites', 'applications', 'sources']
+ALL PASS
